@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Gate Prototype — Webcam Gesture Access</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">PHASE 1</div>
+        <div>
+          <h1>Smart Gate Access Controller</h1>
+          <p class="subtitle">Webcam Hand-Gesture Prototype → Database Verification → Live Gate Trigger</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="toggle-chip" title="Play audio chime when gate opens or denies access">
+          <input type="checkbox" id="soundToggle" checked />
+          <span>Sound Chime</span>
+        </label>
+        <div id="headerGateBadge" class="status-pill status-closed">
+          <span class="pulse-dot"></span>
+          <span id="headerGateText">GATE CLOSED</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <!-- Left Column: Webcam + Gesture Detection -->
+      <section class="card camera-card">
+        <div class="card-header">
+          <h2>1. Live Camera Scanner</h2>
+          <div class="camera-controls">
+            <button id="toggleCameraBtn" class="btn btn-primary" type="button">Start Camera</button>
+          </div>
+        </div>
+
+        <div id="cameraBanner" class="info-banner">
+          Click <strong>Start Camera</strong> and show a hand gesture (default allowed: <strong>✌️ Peace Sign</strong>).
+        </div>
+
+        <div class="viewport-wrap">
+          <video id="webcamVideo" autoplay playsinline muted></video>
+          <canvas id="overlayCanvas"></canvas>
+          <div id="viewportOverlayMsg" class="viewport-placeholder">
+            <div class="placeholder-icon">📷</div>
+            <div>Camera is off</div>
+            <small>Press "Start Camera" to begin gesture scanning</small>
+          </div>
+        </div>
+
+        <div class="detection-panel">
+          <div class="detected-gesture-row">
+            <div>
+              <div class="micro-label">DETECTED GESTURE</div>
+              <div id="detectedGestureLabel" class="detected-value">Waiting for camera...</div>
+            </div>
+            <div class="confidence-box">
+              <div class="micro-label">CONFIDENCE</div>
+              <div id="detectedConfidence" class="confidence-value">—</div>
+            </div>
+          </div>
+
+          <div class="hold-progress-wrap">
+            <div class="hold-progress-meta">
+              <span id="holdStatusText">Hold a steady gesture for 0.8s to verify against database</span>
+              <span id="holdPercentText">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="holdProgressBar" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-sim">
+          <div class="micro-label">QUICK SIMULATE (NO CAMERA NEEDED)</div>
+          <div id="simButtons" class="sim-btn-row"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Animated Gate + Database + Logs -->
+      <section class="right-stack">
+        <!-- Animated Gate Card -->
+        <div class="card gate-card" id="gateCard">
+          <div class="card-header">
+            <h2>2. Gate Controller &amp; Barrier</h2>
+            <div class="gate-header-right">
+              <span id="autoCloseBadge" class="countdown-badge hidden">Auto-close in <strong id="autoCloseSec">6.0</strong>s</span>
+              <button id="manualOpenBtn" class="btn btn-success btn-sm" type="button">Manual Open</button>
+              <button id="manualCloseBtn" class="btn btn-danger btn-sm" type="button">Manual Close</button>
+            </div>
+          </div>
+
+          <div class="gate-stage" id="gateStage">
+            <div class="sky-grid"></div>
+
+            <div class="gate-hud">
+              <div id="gateDecisionBanner" class="decision-banner decision-idle">
+                SYSTEM ARMED — WAITING FOR GESTURE
+              </div>
+            </div>
+
+            <div class="scene-floor">
+              <!-- Traffic Signal -->
+              <div class="signal-post">
+                <div class="signal-housing">
+                  <div id="redLamp" class="lamp lamp-red active"></div>
+                  <div id="greenLamp" class="lamp lamp-green"></div>
+                </div>
+                <div class="signal-pole"></div>
+              </div>
+
+              <!-- Gate Barrier Assembly -->
+              <div class="barrier-assembly">
+                <div class="barrier-arm-pivot" id="barrierArmPivot">
+                  <div class="barrier-arm">
+                    <div class="arm-stripes"></div>
+                  </div>
+                </div>
+                <div class="barrier-pedestal">
+                  <div class="pedestal-led" id="pedestalLed"></div>
+                  <span class="pedestal-tag">GATE-01</span>
+                </div>
+              </div>
+
+              <!-- Stylized Vehicle -->
+              <div class="car-actor" id="carActor">
+                <div class="car-body">
+                  <div class="car-cabin"></div>
+                  <div class="car-headlight"></div>
+                </div>
+                <div class="car-wheel wheel-left"></div>
+                <div class="car-wheel wheel-right"></div>
+              </div>
+
+              <div class="road-surface">
+                <div class="road-dashes"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registered Gestures Database -->
+        <div class="card db-card">
+          <div class="card-header">
+            <div>
+              <h2>3. Registered Gestures Database (SQLite)</h2>
+              <p class="card-hint">Toggle which gestures are authorized to open the gate (simulates your future Number Plate DB).</p>
+            </div>
+          </div>
+          <div id="credentialsList" class="credentials-list"></div>
+        </div>
+
+        <!-- Live Event Log -->
+        <div class="card logs-card">
+          <div class="card-header">
+            <h2>4. Live Access Log</h2>
+            <button id="clearLogsBtn" class="btn btn-ghost btn-sm" type="button">Clear Logs</button>
+          </div>
+          <div id="logsContainer" class="logs-list">
+            <div class="empty-logs">No events yet.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
